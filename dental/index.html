@@ -404,6 +404,9 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px}
   .forms{grid-template-columns:1fr}
   .dnav .lbl{min-width:0;font-size:16px}
 }
+.zm{position:fixed;left:14px;bottom:calc(14px + var(--safe-b));z-index:80;display:flex;gap:4px;background:var(--ink);border-radius:999px;padding:5px;box-shadow:0 10px 26px rgba(0,0,0,.3)}
+.zm button{width:44px;height:40px;border-radius:999px;color:#fff;font-weight:800;font-size:16px;background:rgba(255,255,255,.1)}
+.zm span{color:#cfe6ea;font-size:12px;font-weight:700;align-self:center;min-width:40px;text-align:center}
 </style>
 </head>
 <body>
@@ -642,6 +645,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px}
 <!-- ======================= KIOSK ======================= -->
 <div id="kiosk" class="hidden"></div>
 
+<div class="zm" aria-label="Text size"><button onclick="setZ(-.1)" aria-label="Smaller text">A–</button><span id="zmV"></span><button onclick="setZ(.1)" aria-label="Larger text">A+</button></div>
 <div id="layer"></div>
 <div class="toasts" id="toasts"></div>
 
@@ -705,10 +709,10 @@ if(NOW<540||NOW>990)NOW=11*60+20; /* outside clinic hours the demo shows a typic
 const DAYSTART=510,DAYEND=1020,SL=28;
 
 const CL=[
- {id:'hartley',name:'Dr Elena Hartley',short:'Dr Hartley',role:'Principal Dentist',col:'#0d6f78',gdc:'GDC 00000'},
- {id:'penrose',name:'Dr Oliver Penrose',short:'Dr Penrose',role:'Dental Surgeon',col:'#3a6fd8',gdc:'GDC 00000'},
- {id:'brandt',name:'Dr Lukas Brandt',short:'Dr Brandt',role:'Implants & Oral Surgery',col:'#7b55d6',gdc:'GDC 00000'},
- {id:'fenn',name:'Nadia Fenn',short:'Nadia',role:'Dental Hygienist',col:'#d9822b',gdc:'GDC 00000'}];
+ {id:'yanmaz',name:'Dr Elena Hartley',short:'Dr Hartley',role:'Principal Dentist',col:'#0d6f78',gdc:'GDC 00000'},
+ {id:'thornett',name:'Dr Oliver Penrose',short:'Dr Penrose',role:'Dental Surgeon',col:'#3a6fd8',gdc:'GDC 00000'},
+ {id:'mihaylov',name:'Dr Lukas Brandt',short:'Dr Brandt',role:'Implants & Oral Surgery',col:'#7b55d6',gdc:'GDC 00000'},
+ {id:'bernadette',name:'Nadia Fenn',short:'Nadia',role:'Dental Hygienist',col:'#d9822b',gdc:'GDC 00000'}];
 const clById=id=>CL.find(c=>c.id===id);
 const TEAM=[
  ['Dr Elena Hartley BDS','Principal Dentist','#0d6f78','Admin'],['Dr Oliver Penrose BDS','Dental Surgeon','#3a6fd8','Clinician'],
@@ -749,13 +753,13 @@ function mkAppt(date,cl,time,dur,pid,tr,ex={}){const s=typeof time==='number'?ti
   const a={id:'A'+(AID++),date,cl,s,e:s+dur,dur,pid,tr,status:'confirmed',source:ex.web?'website':'reception',msgs:[],reminded:false,...ex};
   S.appts.push(a);return a}
 const DAY=[
-['hartley','08:30',30,0,'Examination'],['hartley','09:00',60,1,'Root canal – stage 2'],['hartley','10:15',30,2,'White filling'],['hartley','11:00',45,3,'Crown preparation'],
-['hartley','12:00',30,4,'Examination',{u:1}],['hartley','14:00',30,5,'Emergency – toothache'],['hartley','14:45',45,6,'Veneers consultation',{u:1,web:1}],['hartley','16:00',30,7,'Examination'],
-['penrose','08:45',30,8,'Examination'],['penrose','09:30',45,9,'Extraction',{dna:1}],['penrose','10:30',30,10,'White filling'],['penrose','11:30',30,11,'Denture fit'],
-['penrose','13:30',45,12,'Bridge preparation',{u:1}],['penrose','15:00',30,13,'Examination'],['penrose','15:45',30,14,'Examination',{u:1}],
-['brandt','09:00',60,15,'Implant consultation',{web:1}],['brandt','10:30',90,16,'Implant placement'],['brandt','13:30',45,17,'Wisdom tooth assessment'],['brandt','15:00',60,18,'Implant review',{u:1}],
-['fenn','08:30',30,19,'Hygiene'],['fenn','09:15',45,20,'Scale & polish'],['fenn','10:15',30,21,'Hygiene'],['fenn','11:00',30,22,'Hygiene',{web:1}],
-['fenn','11:45',45,23,'Periodontal maintenance'],['fenn','13:30',30,24,'Hygiene'],['fenn','14:15',30,25,'Hygiene',{u:1}],['fenn','15:00',45,26,'Scale & polish'],['fenn','16:00',30,27,'Hygiene',{u:1}]];
+['yanmaz','08:30',30,0,'Examination'],['yanmaz','09:00',60,1,'Root canal – stage 2'],['yanmaz','10:15',30,2,'White filling'],['yanmaz','11:00',45,3,'Crown preparation'],
+['yanmaz','12:00',30,4,'Examination',{u:1}],['yanmaz','14:00',30,5,'Emergency – toothache'],['yanmaz','14:45',45,6,'Veneers consultation',{u:1,web:1}],['yanmaz','16:00',30,7,'Examination'],
+['thornett','08:45',30,8,'Examination'],['thornett','09:30',45,9,'Extraction',{dna:1}],['thornett','10:30',30,10,'White filling'],['thornett','11:30',30,11,'Denture fit'],
+['thornett','13:30',45,12,'Bridge preparation',{u:1}],['thornett','15:00',30,13,'Examination'],['thornett','15:45',30,14,'Examination',{u:1}],
+['mihaylov','09:00',60,15,'Implant consultation',{web:1}],['mihaylov','10:30',90,16,'Implant placement'],['mihaylov','13:30',45,17,'Wisdom tooth assessment'],['mihaylov','15:00',60,18,'Implant review',{u:1}],
+['bernadette','08:30',30,19,'Hygiene'],['bernadette','09:15',45,20,'Scale & polish'],['bernadette','10:15',30,21,'Hygiene'],['bernadette','11:00',30,22,'Hygiene',{web:1}],
+['bernadette','11:45',45,23,'Periodontal maintenance'],['bernadette','13:30',30,24,'Hygiene'],['bernadette','14:15',30,25,'Hygiene',{u:1}],['bernadette','15:00',45,26,'Scale & polish'],['bernadette','16:00',30,27,'Hygiene',{u:1}]];
 DAY.forEach(d=>{const f=d[5]||{};const a=mkAppt(TK,d[0],d[1],d[2],S.patients[d[3]].id,d[4],{web:f.web});
   if(a.e<=NOW)a.status=f.dna?'dna':'completed';else if(a.s<=NOW)a.status='inchair';else if(a.s-NOW<=25)a.status='arrived';else a.status=f.u?'unconfirmed':'confirmed';
   if(a.status!=='unconfirmed'&&a.status!=='dna')a.msgs=[{dir:'out',text:'48h reminder sent'},{dir:'in',text:'C'}];});
@@ -763,22 +767,22 @@ DAY.forEach(d=>{const f=d[5]||{};const a=mkAppt(TK,d[0],d[1],d[2],S.patients[d[3
 const TRS=[['Examination',30],['Examination',30],['White filling',30],['Crown fit',30],['Root canal – stage 1',60],['Extraction',45],['Emergency',30]];
 const HTR=[['Hygiene',30],['Scale & polish',45],['Hygiene',30]];
 for(let i=1;i<=21;i++){const d=addDays(TODAY,i);const wd=d.getDay();if(wd===0||wd===6)continue;const k=dkey(d);
-  CL.forEach(c=>{if(c.id==='fenn'&&wd!==1&&wd!==4)return;let m=DAYSTART+(R()<.5?0:15);
+  CL.forEach(c=>{if(c.id==='bernadette'&&wd!==1&&wd!==4)return;let m=DAYSTART+(R()<.5?0:15);
     while(m<DAYEND-30){if(R()<0.38+i*0.022){m+=15;continue}
-      const pool=c.id==='fenn'?HTR:c.id==='brandt'?[['Implant consultation',45],['Implant review',30],['Wisdom tooth assessment',45]]:TRS;
+      const pool=c.id==='bernadette'?HTR:c.id==='mihaylov'?[['Implant consultation',45],['Implant review',30],['Wisdom tooth assessment',45]]:TRS;
       const t=pool[Math.floor(R()*pool.length)];if(m<810&&m+t[1]>765){m=810;continue}if(m+t[1]>DAYEND)break;
       const a=mkAppt(k,c.id,m,t[1],S.patients[Math.floor(R()*S.patients.length)].id,t[0]);
       a.status=i<=2?(R()<.55?'unconfirmed':'confirmed'):(R()<.25?'unconfirmed':'confirmed');m+=t[1]+(R()<.3?15:0);}})}
 
 const SERV=[
- {id:'exam',name:'Check-up & examination',dur:30,info:'£69 private · NHS available',cl:['hartley','penrose']},
- {id:'hyg',name:'Hygienist appointment',dur:30,info:'Mondays & Thursdays',cl:['fenn']},
- {id:'emerg',name:'Emergency appointment',dur:30,info:'Same-day where possible',cl:['hartley','penrose']},
- {id:'implant',name:'Implant consultation',dur:45,info:'With our implant surgeon',cl:['brandt']},
- {id:'whiten',name:'Smile makeover / whitening consultation',dur:30,info:'Private',cl:['hartley']},
- {id:'gum',name:'Gum health consultation',dur:45,info:'Periodontal care',cl:['brandt','hartley']}];
+ {id:'exam',name:'Check-up & examination',dur:30,info:'£69 private · NHS available',cl:['yanmaz','thornett']},
+ {id:'hyg',name:'Hygienist appointment',dur:30,info:'Mondays & Thursdays',cl:['bernadette']},
+ {id:'emerg',name:'Emergency appointment',dur:30,info:'Same-day where possible',cl:['yanmaz','thornett']},
+ {id:'implant',name:'Implant consultation',dur:45,info:'With our implant surgeon',cl:['mihaylov']},
+ {id:'whiten',name:'Smile makeover / whitening consultation',dur:30,info:'Private',cl:['yanmaz']},
+ {id:'gum',name:'Gum health consultation',dur:45,info:'Periodontal care',cl:['mihaylov','yanmaz']}];
 
-function freeSlots(k,cl,dur){const d=fromKey(k);const wd=d.getDay();if(wd===0||wd===6)return[];if(cl==='fenn'&&wd!==1&&wd!==4)return[];
+function freeSlots(k,cl,dur){const d=fromKey(k);const wd=d.getDay();if(wd===0||wd===6)return[];if(cl==='bernadette'&&wd!==1&&wd!==4)return[];
   const taken=S.appts.filter(a=>a.date===k&&a.cl===cl&&a.status!=='cancelled');const out=[];
   for(let m=DAYSTART;m+dur<=DAYEND;m+=15){if(m<810&&m+dur>765)continue;if(k===TK&&m<NOW+30)continue;if(taken.some(a=>m<a.e&&m+dur>a.s))continue;out.push(m)}return out}
 
@@ -881,7 +885,7 @@ const stPill=s=>`<span class="pill ${STL[s][1]}">${STL[s][0]}</span>`;
 
 /* ---------------- WEBSITE ---------------- */
 function heroSlots(){const out=[];for(let i=0;i<14&&out.length<6;i++){const d=addDays(TODAY,i),k=dkey(d);
-  ['hartley','penrose'].forEach(c=>{const f=freeSlots(k,c,30);if(f.length&&out.length<6&&!out.some(o=>o.k===k&&o.m===f[0]))out.push({k,m:f[0],c})})}
+  ['yanmaz','thornett'].forEach(c=>{const f=freeSlots(k,c,30);if(f.length&&out.length<6&&!out.some(o=>o.k===k&&o.m===f[0]))out.push({k,m:f[0],c})})}
   $('#heroSlots').innerHTML=out.map(o=>`<button class="slot" onclick="openBooking('exam','${o.c}','${o.k}',${o.m})">${toT(o.m)}<small>${o.k===TK?'Today':fmtShort(fromKey(o.k))}</small></button>`).join('')}
 function renderTeam(){$('#teamGrid').innerHTML=TEAM.map(t=>`<div class="tm"><div class="av" style="background:${t[2]}">${initials(t[0])}</div><div><b>${esc(t[0])}</b><span>${esc(t[1])}</span></div></div>`).join('')}
 
@@ -1011,7 +1015,7 @@ function vDiary(m){const k=dkey(S.diaryDate);const list=S.appts.filter(a=>a.date
   const mon=addDays(S.diaryDate,-((wd+6)%7));
   const week=[0,1,2,3,4].map(i=>{const d=addDays(mon,i),kk=dkey(d),w=d.getDay();const used=S.appts.filter(a=>a.date===kk&&a.status!=='cancelled').reduce((s,a)=>s+a.dur,0);const cap=(w===1||w===4?4:3)*465;const pct=Math.min(100,Math.round(used/cap*100));
     return `<button class="wk ${kk===k?'on':''}" onclick="S.diaryDate=fromKey('${kk}');go('diary')"><b>${DAYS[w].slice(0,3)} ${d.getDate()}</b><span class="bar" style="height:7px;margin-top:5px"><i style="width:${pct}%;background:${pct>85?'var(--bad)':pct>60?'var(--warn)':'var(--ok)'}"></i></span><small>${pct}% booked</small></button>`}).join('');
-  const cols=CL.map(c=>{const off=(c.id==='fenn'&&wd!==1&&wd!==4&&!list.some(a=>a.cl==='fenn'));
+  const cols=CL.map(c=>{const off=(c.id==='bernadette'&&wd!==1&&wd!==4&&!list.some(a=>a.cl==='bernadette'));
     const blocks=list.filter(a=>a.cl===c.id).map(a=>{const p=pById(a.pid);const top=(a.s-DAYSTART)/15*SL+1,h=a.dur/15*SL-3;const L=STL[a.status];const col=apptCol(a);const here=['arrived','inchair','completed'].includes(a.status);
       return `<button class="blk ${a.status} ${S.flash&&a.source==='website'&&a.isNew?'new':''}" style="top:${top}px;height:${h}px;border-left-color:${col};background:${hexA(col,a.status==='completed'?.07:.13)}" onclick="event.stopPropagation();openAppt('${a.id}')">
       <span class="tt">${toT(a.s)}–${toT(a.e)}${a.source==='website'?' · 🌐':''}</span><b><span class="tick ${here?'on':''}" onclick="event.stopPropagation();arriveDlg('${a.id}')">${here?'✓':''}</span>${esc(pName(p))}${p.alert?' ⚠︎':''}</b>${h>44?`<span class="tr">${esc(a.tr)}</span>`:''}${h>60?`<span class="pill ${L[1]}" style="margin-top:3px;font-size:10px;padding:1px 7px">${L[0]}</span>`:''}</button>`}).join('');
@@ -1048,10 +1052,10 @@ function departDlg(id){const a=S.appts.find(x=>x.id===id),p=pById(a.pid);const f
 function doDepart(id){const a=S.appts.find(x=>x.id===id),p=pById(a.pid);const n=+$('#dpRe').value;a.departed=true;
   if(n){p.recall=dkey(addDays(TODAY,n));send(p,'SMS','Recall booked',`Thank you ${p.first} – we will text you when your next visit is due (${fmtShort(addDays(TODAY,n))}).`)}
   log(`${pName(p)} departed – payment taken${n?', recall set':''}`,'check');closeLayer();toast('Departed – payment recorded');rerender()}
-function offerSlot(i){const s=S.snl[i],p=pById(s.pid);let best=null;for(let d=0;d<3&&!best;d++){const k=dkey(addDays(TODAY,d));for(const c of ['hartley','penrose']){const f=freeSlots(k,c,30);if(f.length&&(!best||f[0]<best.m)){best={k,m:f[0],c}}}}
+function offerSlot(i){const s=S.snl[i],p=pById(s.pid);let best=null;for(let d=0;d<3&&!best;d++){const k=dkey(addDays(TODAY,d));for(const c of ['yanmaz','thornett']){const f=freeSlots(k,c,30);if(f.length&&(!best||f[0]<best.m)){best={k,m:f[0],c}}}}
   if(!best){toast('No free slot in the next 3 days');return}const t=`Hi ${p.first}, a short-notice slot has come up: ${best.k===TK?'today':fmtShort(fromKey(best.k))} at ${toT(best.m)} with ${clById(best.c).short}. Reply YES to take it.`;
   send(p,'SMS','Short notice offer',t);log(`Short-notice slot offered to ${pName(p)}`,'msg');toast(`Offer texted to ${p.first}`)}
-function newApptAt(e,cl){const r=e.currentTarget.getBoundingClientRect();const mm=DAYSTART+Math.floor((e.clientY-r.top)/SL)*15;newAppt(cl,mm)}
+function newApptAt(e,cl){const r=e.currentTarget.getBoundingClientRect();const f=(e.clientY-r.top)/r.height;const mm=Math.min(DAYEND-15,DAYSTART+Math.floor(f*(DAYEND-DAYSTART)/15)*15);newAppt(cl,mm)}
 function newAppt(cl,mm){const k=dkey(S.diaryDate);modal('New appointment',`<div class="fg">
   <div class="fld full"><label>Patient</label><select class="inp" id="naP">${S.patients.map(p=>`<option value="${p.id}">${esc(pName(p))} – ${fmtDob(p.dob)}</option>`).join('')}</select></div>
   <div class="fld"><label>Clinician</label><select class="inp" id="naC">${CL.map(c=>`<option value="${c.id}" ${c.id===cl?'selected':''}>${c.name}</option>`).join('')}</select></div>
@@ -1110,7 +1114,7 @@ function toothChart(p){let seed=parseInt(p.id.slice(1));const r=rng(seed);const 
 function patDetail(p){if(!p)return '';const T=S.ptab||'Details';const rs=recallState(p);
   const head=`<div style="display:flex;gap:14px;align-items:center"><div class="av" style="width:56px;height:56px;font-size:19px;background:${p.plan==='NHS'?'#005eb8':'#0d6f78'}">${p.first[0]}${p.last[0]}</div><div style="flex:1;min-width:0"><h2 style="font-size:21px">${esc(pName(p))}</h2><div class="muted" style="font-size:13.5px">${p.id} · ${fmtDob(p.dob)} (${age(p.dob)}) · Payor: <b>${p.plan}</b></div></div><span class="pill" style="background:${hexA(rs[1],.14)};color:${rs[1]}">Recall: ${rs[0]}</span></div>
   ${p.alert?`<div class="alert">${ic('alert')}${esc(p.alert)}</div>`:''}
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-sea btn-sm" onclick="S.diaryDate=new Date(TODAY);newAppt('hartley',600)">${ic('calendar')}Book</button><button class="btn btn-line btn-sm" onclick="sendRecall('${p.id}')">${ic('msg')}SMS</button><button class="btn btn-line btn-sm" onclick="S.form='ref';S.formPat='${p.id}';S.formVals={};go('forms')">${ic('file')}Forms</button></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn btn-sea btn-sm" onclick="S.diaryDate=new Date(TODAY);newAppt('yanmaz',600)">${ic('calendar')}Book</button><button class="btn btn-line btn-sm" onclick="sendRecall('${p.id}')">${ic('msg')}SMS</button><button class="btn btn-line btn-sm" onclick="S.form='ref';S.formPat='${p.id}';S.formVals={};go('forms')">${ic('file')}Forms</button></div>
   <div class="ptabs">${['Details','Chart','Appointments','Documents','Messages'].map(t=>`<button class="${T===t?'on':''}" onclick="S.ptab='${t}';$('#pDetail').innerHTML=patDetail(pById('${p.id}'))">${t}</button>`).join('')}</div>`;
   if(T==='Details')return `<div class="card">${head}<dl class="kv"><dt>Mobile</dt><dd>${esc(p.mobile)}</dd><dt>Email</dt><dd>${esc(p.email)}</dd><dt>Address</dt><dd>${esc(p.address)}</dd><dt>NHS number</dt><dd>${esc(p.nhs)}</dd><dt>GP</dt><dd>${esc(p.gp)}</dd><dt>Recall date</dt><dd>${fmtLong(fromKey(p.recall))}</dd><dt>Patient since</dt><dd>${p.since}</dd><dt>Source</dt><dd>${esc(p.source)}</dd></dl>
    ${p.mh?`<div class="kicker" style="margin-top:12px">Medical history (online form)</div><div class="checks">${p.mh.map(x=>`<span class="pill ${x[1]==='Yes'?'p-bad':'p-grey'}">${esc(x[0])}: ${x[1]}</span>`).join('')}</div>`:''}</div>`;
@@ -1125,11 +1129,11 @@ function patDetailOld(p){if(!p)return '';const ap=S.appts.filter(a=>a.pid===p.id
   <dl class="kv"><dt>Date of birth</dt><dd>${fmtDob(p.dob)}</dd><dt>Mobile</dt><dd>${esc(p.mobile)}</dd><dt>Email</dt><dd>${esc(p.email)}</dd><dt>Address</dt><dd>${esc(p.address)}</dd><dt>NHS number</dt><dd>${esc(p.nhs)}</dd><dt>GP</dt><dd>${esc(p.gp)}</dd>
   <dt>Recall</dt><dd>${fmtLong(rd)} ${rd<=addDays(TODAY,30)?'<span class="pill p-warn">Due</span>':''}</dd><dt>Source</dt><dd>${esc(p.source)}</dd></dl>
   ${p.mh?`<div class="kicker" style="margin-top:12px">Medical history (online form)</div><div class="checks">${p.mh.map(x=>`<span class="pill ${x[1]==='Yes'?'p-bad':'p-grey'}">${esc(x[0])}: ${x[1]}</span>`).join('')}</div>`:''}
-  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn btn-sea btn-sm" onclick="S.diaryDate=new Date(TODAY);newAppt('hartley',600)">${ic('calendar')}Book</button><button class="btn btn-line btn-sm" onclick="sendRecall('${p.id}')">${ic('msg')}Send recall</button><button class="btn btn-line btn-sm" onclick="S.form='ref';S.formPat='${p.id}';S.formVals={};go('forms')">${ic('file')}Create form</button></div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn btn-sea btn-sm" onclick="S.diaryDate=new Date(TODAY);newAppt('yanmaz',600)">${ic('calendar')}Book</button><button class="btn btn-line btn-sm" onclick="sendRecall('${p.id}')">${ic('msg')}Send recall</button><button class="btn btn-line btn-sm" onclick="S.form='ref';S.formPat='${p.id}';S.formVals={};go('forms')">${ic('file')}Create form</button></div></div>
   <div class="card" style="margin-top:14px"><h3>${ic('calendar')}Appointments</h3><div class="list">${fut.slice(0,3).concat(ap.filter(a=>a.status==='completed').slice(-2)).map(a=>`<button class="li" onclick="openAppt('${a.id}')"><span class="m"><b>${fmtShort(fromKey(a.date))} · ${toT(a.s)}</b><small>${esc(a.tr)} · ${esc(clById(a.cl).short)}</small></span>${stPill(a.status)}</button>`).join('')||'<div class="muted">No appointments.</div>'}</div></div>
   <div class="card" style="margin-top:14px"><h3>${ic('file')}Documents</h3><div class="list">${p.docs.map(d=>`<div class="li"><span class="ico" style="width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--foam);color:var(--sea)">${ic('file','width:17px;height:17px')}</span><span class="m"><b>${esc(d.name)}</b><small>${esc(d.note)}</small></span></div>`).join('')||'<div class="muted">No documents yet – create a referral or consent form.</div>'}</div></div>
   <div class="card" style="margin-top:14px"><h3>${ic('msg')}Messages</h3><div class="list">${comms.map(o=>`<div class="li"><span class="m"><b style="font-weight:600">${esc(o.type)} · ${o.ch}</b><small>${esc(o.text.slice(0,90))}</small></span><small class="muted">${hhmm(o.t)}</small></div>`).join('')||'<div class="muted">No messages sent from TR2UK yet.</div>'}</div></div>`}
-function sendRecall(id){const p=pById(id);const a={pid:id,cl:'hartley',date:TK,s:600};send(p,'SMS','Recall',fillTpl(S.rules.find(r=>r.id==='recall').tpl,a));log(`Recall text sent to ${pName(p)}`,'msg');toast('Recall text sent');vPatients($('#main'))}
+function sendRecall(id){const p=pById(id);const a={pid:id,cl:'yanmaz',date:TK,s:600};send(p,'SMS','Recall',fillTpl(S.rules.find(r=>r.id==='recall').tpl,a));log(`Recall text sent to ${pName(p)}`,'msg');toast('Recall text sent');vPatients($('#main'))}
 function importCSV(inp){const f=inp.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{const n=parseCSV(rd.result);toast(`${n} patients imported from CSV`);log(`CSV import – ${n} patient records added`,'upload');rerender()};rd.readAsText(f)}
 function parseCSV(txt){const rows=txt.split(/\r?\n/).filter(r=>r.trim()).map(r=>{const out=[];let cur='',q=false;for(const ch of r){if(ch==='"')q=!q;else if(ch===','&&!q){out.push(cur);cur=''}else cur+=ch}out.push(cur);return out.map(x=>x.trim())});
   if(rows.length<2)return 0;const h=rows[0].map(x=>x.toLowerCase());const fi=k=>h.findIndex(x=>k.some(kk=>x.includes(kk)));
@@ -1231,7 +1235,7 @@ function vForms(m){const d=fdef();if(!S.formPat)S.formPat=S.patients[0].id;const
    <div class="grp">Recently created</div>${S.docs.slice(0,5).map(x=>`<div style="font-size:12.5px;padding:6px 8px"><b>${esc(x.name)}</b><br><span class="muted">${esc(x.note)}</span></div>`).join('')||'<div class="muted" style="font-size:12.5px;padding:6px 8px">None yet</div>'}</div>
    <div><div class="card"><div class="fg">
     <div class="fld full"><label>Patient</label><select class="inp" onchange="S.formPat=this.value;S.formVals={};vForms($('#main'))">${S.patients.map(x=>`<option value="${x.id}" ${x.id===S.formPat?'selected':''}>${esc(pName(x))} – ${fmtDob(x.dob)}</option>`).join('')}</select></div>
-    <div class="fld"><label>Clinician</label><select class="inp" onchange="S.formVals._cl=this.value;updPreview()">${CL.map(c=>`<option value="${c.id}" ${(S.formVals._cl||'hartley')===c.id?'selected':''}>${c.name}</option>`).join('')}</select></div>
+    <div class="fld"><label>Clinician</label><select class="inp" onchange="S.formVals._cl=this.value;updPreview()">${CL.map(c=>`<option value="${c.id}" ${(S.formVals._cl||'yanmaz')===c.id?'selected':''}>${c.name}</option>`).join('')}</select></div>
     <div class="fld"><label>Date</label><input class="inp" value="${fmtLong(TODAY)}" disabled></div>
     ${d.f.map(f=>{const v=fval(f[0]);const full=f[2]==='textarea'||f[2]==='checks'?'full':'';
       if(f[2]==='select')return `<div class="fld ${full}"><label>${f[1]}</label><select class="inp" onchange="S.formVals['${f[0]}']=this.value;updPreview()">${f[3].map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`;
@@ -1241,7 +1245,7 @@ function vForms(m){const d=fdef();if(!S.formPat)S.formPat=S.patients[0].id;const
    </div></div>
    <div class="kicker" style="margin:18px 0 10px">Preview</div><div id="fPrev"></div>
    <div class="actbar"><button class="btn btn-ink" onclick="pdfOpen()">${ic('download')}Create PDF</button><button class="btn btn-sea" onclick="emailForm()">${ic('mail')}Email securely</button><button class="btn btn-line" onclick="pdfShare()">${ic('share')}Share…</button></div></div></div>`;updPreview()}
-function formBlocks(){const d=fdef(),p=pById(S.formPat),c=clById(S.formVals._cl||'hartley');const v=k=>fval(k);const B=[];
+function formBlocks(){const d=fdef(),p=pById(S.formPat),c=clById(S.formVals._cl||'yanmaz');const v=k=>fval(k);const B=[];
   const pat=[['Patient',pName(p)],['Date of birth',fmtDob(p.dob)],['Address',p.address],['NHS number',p.nhs],['Mobile',p.mobile]];
   if(d.id==='ref'){B.push({t:'to',text:v('recipient')},{t:'title',text:`Referral – ${v('urgency')}`},{t:'kv',rows:pat.concat([['GP',p.gp]])},{t:'h',text:'Reason for referral'},{t:'p',text:v('reason')},{t:'h',text:'Clinical findings'},{t:'p',text:v('findings')},
     {t:'h',text:'Medical history'},{t:'p',text:p.alert||'No relevant medical history reported. Full medical history available on request.'},{t:'kv',rows:[['Radiographs',v('radiographs')],['Patient informed',v('informed')],['Treatment type',p.plan]]},{t:'p',text:'Thank you for seeing this patient. Please contact the practice if you need any further information.'})}
@@ -1460,8 +1464,13 @@ function cqcPDF(){const D=PDF();const W=D.W;const its=S.cqc.map(c=>({...c,...cqc
   S.matrix.forEach((s,i)=>{if(i%2)D.rect(40,ctx.y,W-80,26,'#f3f6f7');let x=40;D.text(x+5,ctx.y+11,D.fit(s.name,118,8.5,1),{size:8.5,bold:1});D.text(x+5,ctx.y+21,D.fit(s.role,118,7),{size:7,color:'#5f7782'});x+=sc[0][1];
     s.c.forEach((v,j)=>{const t=v==null?'n/a':v<0?'EXPIRED':fmtShort(addDays(TODAY,v)).slice(4)+' '+addDays(TODAY,v).getFullYear();D.text(x+5,ctx.y+15,t,{size:8,bold:v!=null&&v<=30,color:v==null?'#9bb0b8':v<0?'#d64545':v<=30?'#b36d00':'#1b2b33'});x+=sc[j+1][1]});ctx.y+=26});
   ctx.y+=16;D.text(40,ctx.y,'Checklist content to be confirmed by the practice manager against current CQC and GDC guidance.',{size:8.5,color:'#5f7782'});
-  const name=`CQC-Evidence-Pack-Seaside-Dental-${TK}.pdf`;openBlob(D.blob(`Seaside Dental Studio · CQC evidence pack · ${fmtLong(TODAY)} · Confidential`),name);log('CQC evidence pack (PDF) generated','shield')}
+  const name=`CQC-Evidence-Pack-Sea-Road-Dental-${TK}.pdf`;openBlob(D.blob(`Seaside Dental Studio · CQC evidence pack · ${fmtLong(TODAY)} · Confidential`),name);log('CQC evidence pack (PDF) generated','shield')}
 
+/* ---------------- TEXT SIZE ---------------- */
+let Z=('ontouchstart' in window)?1.2:1;try{const v=parseFloat(localStorage.getItem('srd-zoom'));if(v)Z=v}catch(e){}
+function applyZ(){document.documentElement.style.zoom=Z;const v=document.getElementById('zmV');if(v)v.textContent=Math.round(Z*100)+'%'}
+function setZ(d){Z=Math.round(Math.min(1.6,Math.max(.8,Z+d))*10)/10;try{localStorage.setItem('srd-zoom',Z)}catch(e){}applyZ()}
+applyZ();
 /* ---------------- INIT ---------------- */
 log('Data synced from EXACT import – 30 patients, diary live','cloud');
 log('Cloud backup completed – 02:00','cloud');
